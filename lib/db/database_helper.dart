@@ -1,24 +1,20 @@
+// lib/db/database_helper.dart
 import '../models/event.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._init();
 
-  // Для MVP в браузере храним всё в памяти
   final List<Event> _events = [];
 
   static DatabaseHelper get instance => _instance;
 
   DatabaseHelper._init();
 
-  // Заглушка: имитирует получение базы данных
-  Future<void> get database async {
-    // В вебе ничего не делаем — данные уже в _events
-  }
+  Future<void> get database async {}
 
   Future<int> insertEvent(Event event) async {
-    // Просто добавляем в список
     _events.add(event);
-    return event.id ?? _events.length; // возвращаем какой-то ID
+    return event.id ?? _events.length;
   }
 
   Future<List<Event>> getEventsForDate(DateTime date) async {
@@ -37,7 +33,6 @@ class DatabaseHelper {
     }).toList();
   }
 
-  // Метод для очистки (если нужно для тестов)
   void clear() {
     _events.clear();
   }

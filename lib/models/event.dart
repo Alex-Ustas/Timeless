@@ -1,4 +1,18 @@
+// lib/models/event.dart
 import 'package:flutter/material.dart';
+
+enum EventCategory {
+  work('Работа', Color(0xFFFF5733)), // оранжевый
+  study('Учёба', Color(0xFF33CDFF)), // голубой
+  rest('Отдых', Color(0xFF5CFF33)), // зелёный
+  meeting('Встреча', Color(0xFF7030A0)), // фиолетовый
+  other('Другое', Color(0xFFAAAAAA)); // серый
+
+  final String label;
+  final Color color;
+
+  const EventCategory(this.label, this.color);
+}
 
 class Event {
   final int? id;
@@ -6,7 +20,7 @@ class Event {
   final DateTime date;
   final TimeOfDay? startTime;
   final TimeOfDay? endTime;
-  final int color;
+  final EventCategory category;
   final String? description;
 
   Event({
@@ -15,42 +29,18 @@ class Event {
     required this.date,
     this.startTime,
     this.endTime,
-    required this.color,
+    required this.category,
     this.description,
   });
 
-  Map<String, dynamic> toMap() {
-    return {
-      'id': id,
-      'title': title,
-      'date': date.millisecondsSinceEpoch,
-      // ИСПРАВЛЕНО: используем ?? 0 для защиты от null
-      'start_time': (startTime?.hour ?? 0) * 60 + (startTime?.minute ?? 0),
-      'end_time': (endTime?.hour ?? 0) * 60 + (endTime?.minute ?? 0),
-      'color': color,
-      'description': description,
-    };
-  }
-
-  factory Event.fromMap(Map<String, dynamic> map) {
-    return Event(
-      id: map['id'],
-      title: map['title'],
-      date: DateTime.fromMillisecondsSinceEpoch(map['date']),
-      startTime: map['start_time'] != null
-          ? TimeOfDay(
-              hour: (map['start_time'] ~/ 60),
-              minute: (map['start_time'] % 60),
-            )
-          : null,
-      endTime: map['end_time'] != null
-          ? TimeOfDay(
-              hour: (map['end_time'] ~/ 60),
-              minute: (map['end_time'] % 60),
-            )
-          : null,
-      color: map['color'],
-      description: map['description'],
-    );
+  // Для отображения в списке (например, «14:00–15:30»)
+  String get timeRangeText {
+    if (startTime == null) return '';
+    final start =
+        '${startTime!.hour.toString().padLeft(2, '0')}:${startTime!.minute.toString().padLeft(2, '0')}';
+    if (endTime == null) return start;
+    final end =
+        '${endTime!.hour.toString().padLeft(2, '0')}:${endTime!.minute.toString().padLeft(2, '0')}';
+    return '$start–$end';
   }
 }
